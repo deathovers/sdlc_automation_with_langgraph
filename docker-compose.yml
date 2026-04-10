@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  agency:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: agentic-dev-agency:latest
+    container_name: agency_app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      # Persist generated projects and database outside the container
+      - agency_projects:/app/projects
+      - agency_db:/app/data
+    environment:
+      - DATABASE_URL=sqlite:////app/data/agency.db
+      - PROJECTS_BASE_DIR=/app/projects
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  agency_projects:
+    driver: local
+  agency_db:
+    driver: local
